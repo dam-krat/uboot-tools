@@ -7,7 +7,7 @@
 
 Name:     uboot-tools
 Version:  2023.10
-Release:  0.1%{?candidate:.%{candidate}}%{?dist}
+Release:  0.2%{?candidate:.%{candidate}}%{?dist}
 Summary:  U-Boot utilities
 License:  GPLv2+ BSD LGPL-2.1+ LGPL-2.0+
 URL:      http://www.denx.de/wiki/U-Boot
@@ -30,6 +30,7 @@ Patch5:   rpi-Enable-using-the-DT-provided-by-the-Raspberry-Pi.patch
 Patch6:   rockchip-Add-initial-support-for-the-PinePhone-Pro.patch
 Patch7:   rock64-small-fixes.patch
 #Patch7:   0001-Revert-rockchip-rockpro64-Build-u-boot-rockchip-spi..patch
+Patch8:   rpi-Convert-to-standard-boot.patch
 
 BuildRequires:  bc
 BuildRequires:  bison
@@ -214,6 +215,9 @@ cp -p board/sunxi/README.nand builds/docs/README.sunxi-nand
 %endif
 
 %changelog
+* Sat Aug 19 2023 Peter Robinson <pbrobinson@fedoraproject.org> - 2023.10-0.2.rc2
+- Add patch for Raspberry Pi boot
+
 * Fri Aug 18 2023 Peter Robinson <pbrobinson@fedoraproject.org> - 2023.10-0.1.rc2
 - Update to 2023.10 RC2
 
