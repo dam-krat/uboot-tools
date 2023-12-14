@@ -66,6 +66,7 @@ pinephone-pro-rk3399
 pinetab
 poplar
 puma-rk3399
+qemu_arm64
 roc-cc-rk3328
 rock64-rk3328
 rock960-rk3399
