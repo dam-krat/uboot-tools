@@ -1,4 +1,5 @@
 a64-olinuxino
+a64-olinuxino-emmc
 amarula_a64_relic
 apple_m1
 bananapi_m2_plus_h5
@@ -8,6 +9,8 @@ dragonboard410c
 dragonboard820c
 dragonboard845c
 eaidk-610-rk3399
+emlid_neutis_n5_devboard
+evb-px5
 evb-rk3328
 evb-rk3399
 ficus-rk3399
@@ -39,17 +42,23 @@ nanopi_neo2
 nanopi-neo4-rk3399
 nanopi_neo_plus2
 nanopi_r1s_h5
+nanopi-r2c-plus-rk3328
+nanopi-r2c-rk3328
 nanopi-r2s-rk3328
 nanopi-r4s-rk3399
+oceanic_5205_5inmfd
 odroid-c2
 orangepi_3
 orangepi_lite2
 orangepi_one_plus
 orangepi_pc2
 orangepi_prime
+orangepi-r1-plus-lts-rk3328
+orangepi-r1-plus-rk3328
 orangepi-rk3399
 orangepi_win
 orangepi_zero2
+orangepi_zero3
 orangepi_zero_plus
 orangepi_zero_plus2
 p212
@@ -68,6 +77,8 @@ poplar
 puma-rk3399
 qemu_arm64
 roc-cc-rk3328
+rock-4c-plus-rk3399
+rock-4se-rk3399
 rock64-rk3328
 rock960-rk3399
 rock-pi-4c-rk3399
@@ -82,6 +93,8 @@ sopine_baseboard
 starqltechn
 tanix_tx6
 teres_i
+transpeed-8k618-t
 turris_mox
 vexpress_aemv8a_juno
+x96_mate
 xilinx_zynqmp_virt
