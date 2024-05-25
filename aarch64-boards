@@ -74,7 +74,7 @@ pinephone-pro-rk3399
 pinetab
 poplar
 puma-rk3399
-qcom_defconfig
+qcom
 qemu_arm64
 roc-cc-rk3328
 rock-4c-plus-rk3399
