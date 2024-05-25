@@ -7,7 +7,6 @@ bananapi_m64
 beelink_gs1
 dragonboard410c
 dragonboard820c
-dragonboard845c
 eaidk-610-rk3399
 emlid_neutis_n5_devboard
 evb-px5
@@ -75,6 +74,7 @@ pinephone-pro-rk3399
 pinetab
 poplar
 puma-rk3399
+qcom_defconfig
 qemu_arm64
 roc-cc-rk3328
 rock-4c-plus-rk3399

@@ -1,4 +1,4 @@
-#global candidate rc5
+%global candidate rc3
 %if 0%{?rhel}
 %bcond_with toolsonly
 %else
@@ -6,8 +6,8 @@
 %endif
 
 Name:     uboot-tools
-Version:  2024.04
-Release:  1%{?candidate:.%{candidate}}%{?dist}
+Version:  2024.07
+Release:  0.1%{?candidate:.%{candidate}}%{?dist}
 Epoch:    1
 Summary:  U-Boot utilities
 License:  GPLv2+ BSD LGPL-2.1+ LGPL-2.0+
@@ -29,14 +29,8 @@ Patch5:   enable-bootmenu-by-default.patch
 # Should be upstream but it's taking time
 Patch6:   Add-video-damage-tracking.patch
 
-# Board fixes and enablement
-# RPi - uses RPI firmware device tree for HAT support
-Patch10:  rpi-Switch-to-OF_HAS_PRIOR_STAGE-by-default.patch
 # Rockchips improvements
-Patch11:  rockchip-Add-initial-support-for-the-PinePhone-Pro.patch
-Patch12:  rockchip-Enable-preboot-start-for-pci-usb.patch
-Patch13:  phy-rockchip-inno-usb2-Write-to-correct-GRF.patch
-Patch14:  rockchip-Migrate-to-use-DM_USB_GADGET-on-RK3328.patch
+Patch10:  rockchip-Enable-preboot-start-for-pci-usb.patch
 
 BuildRequires:  bc
 BuildRequires:  bison
@@ -192,6 +186,9 @@ install -p -m 0755 builds/tools/env/fw_printenv %{buildroot}%{_bindir}
 %endif
 
 %changelog
+* Sat May 25 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.07-0.1.rc3
+- Update to 2024.07 RC3
+
 * Wed Apr 03 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.04-1
 - Update to 2024.04 GA
 - Rockchip rk3328 USB fixes

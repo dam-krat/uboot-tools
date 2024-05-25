@@ -1,4 +1,4 @@
-From 79c2ed100ee9b901d676567e73ea4ebde84f15bc Mon Sep 17 00:00:00 2001
+From 26fad18312fe9cb0ed97ed8550b1c704d0985ebe Mon Sep 17 00:00:00 2001
 From: Alper Nebi Yasak <alpernebiyasak@gmail.com>
 Date: Mon, 21 Aug 2023 16:50:58 +0300
 Subject: [PATCH 01/13] video: test: Split copy frame buffer check into a
@@ -300,9 +300,9 @@ index d907f681600..641a6250100 100644
  	return 0;
  }
 -- 
-2.43.0
+2.45.1
 
-From eb6a5cd225f0818e5dec2253e0c676142c3835a1 Mon Sep 17 00:00:00 2001
+From 6c7cff43f374242ed4d585f7359fa5c334332a0a Mon Sep 17 00:00:00 2001
 From: Alper Nebi Yasak <alpernebiyasak@gmail.com>
 Date: Mon, 21 Aug 2023 16:50:59 +0300
 Subject: [PATCH 02/13] video: test: Support checking copy frame buffer
@@ -611,9 +611,9 @@ index 641a6250100..b9ff3da10c1 100644
  
  	return 0;
 -- 
-2.43.0
+2.45.1
 
-From 4c80b655e5c82acd1573e80668747d8ef25deb83 Mon Sep 17 00:00:00 2001
+From 1020e92b30457fa042a78395dabce0f50d07de8e Mon Sep 17 00:00:00 2001
 From: Alper Nebi Yasak <alpernebiyasak@gmail.com>
 Date: Mon, 21 Aug 2023 16:51:00 +0300
 Subject: [PATCH 03/13] video: test: Test partial updates of hardware frame
@@ -694,9 +694,9 @@ index b9ff3da10c1..e4bd27a6b76 100644
 +}
 +DM_TEST(dm_test_video_copy, UT_TESTF_SCAN_PDATA | UT_TESTF_SCAN_FDT);
 -- 
-2.43.0
+2.45.1
 
-From 40f4addde7e05ce94fb74cd7d6795265ad282de6 Mon Sep 17 00:00:00 2001
+From 57b3429b596c7ed89c1858663c87865e11d965e2 Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:01 +0300
 Subject: [PATCH 04/13] dm: video: Add damage tracking API
@@ -721,7 +721,7 @@ Reviewed-by: Simon Glass <sjg@chromium.org>
  3 files changed, 81 insertions(+), 5 deletions(-)
 
 diff --git a/drivers/video/Kconfig b/drivers/video/Kconfig
-index ab927641bb7..ac3edbfdb54 100644
+index 7808ae7919e..7815b590481 100644
 --- a/drivers/video/Kconfig
 +++ b/drivers/video/Kconfig
 @@ -92,6 +92,19 @@ config VIDEO_COPY
@@ -745,10 +745,10 @@ index ab927641bb7..ac3edbfdb54 100644
  	bool "Generic PWM based Backlight Driver"
  	depends on BACKLIGHT && DM_PWM
 diff --git a/drivers/video/video-uclass.c b/drivers/video/video-uclass.c
-index f743ed74c81..9888a580bfd 100644
+index 7b5d1dfbb3b..99a8458199a 100644
 --- a/drivers/video/video-uclass.c
 +++ b/drivers/video/video-uclass.c
-@@ -351,9 +351,39 @@ void video_set_default_colors(struct udevice *dev, bool invert)
+@@ -347,9 +347,39 @@ void video_set_default_colors(struct udevice *dev, bool invert)
  	priv->colour_bg = video_index_to_colour(priv, back);
  }
  
@@ -788,7 +788,7 @@ index f743ed74c81..9888a580bfd 100644
  	struct video_ops *ops = video_get_ops(vid);
  	int ret;
  
-@@ -369,15 +399,12 @@ int video_sync(struct udevice *vid, bool force)
+@@ -365,15 +395,12 @@ int video_sync(struct udevice *vid, bool force)
  	 * out whether it exists? For now, ARM is safe.
  	 */
  #if defined(CONFIG_ARM) && !CONFIG_IS_ENABLED(SYS_DCACHE_OFF)
@@ -804,7 +804,7 @@ index f743ed74c81..9888a580bfd 100644
  	static ulong last_sync;
  
  	if (force || get_timer(last_sync) > 100) {
-@@ -385,6 +412,14 @@ int video_sync(struct udevice *vid, bool force)
+@@ -381,6 +408,14 @@ int video_sync(struct udevice *vid, bool force)
  		last_sync = get_timer(0);
  	}
  #endif
@@ -884,9 +884,9 @@ index 4d8df9baaad..1310195f307 100644
   * video_is_active() - Test if one video device it active
   *
 -- 
-2.43.0
+2.45.1
 
-From 38f85c1620b99691bc0bd06a18c7173386a0a846 Mon Sep 17 00:00:00 2001
+From 6677746b0fc8b653af608513bdef54b379b4ee7d Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:02 +0300
 Subject: [PATCH 05/13] dm: video: Add damage notification on display fills
@@ -904,10 +904,10 @@ Reviewed-by: Simon Glass <sjg@chromium.org>
  1 file changed, 4 insertions(+)
 
 diff --git a/drivers/video/video-uclass.c b/drivers/video/video-uclass.c
-index 9888a580bfd..09172f1f7f4 100644
+index 99a8458199a..96b8962b8de 100644
 --- a/drivers/video/video-uclass.c
 +++ b/drivers/video/video-uclass.c
-@@ -203,6 +203,8 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
+@@ -196,6 +196,8 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
  	if (ret)
  		return ret;
  
@@ -916,7 +916,7 @@ index 9888a580bfd..09172f1f7f4 100644
  	return 0;
  }
  
-@@ -249,6 +251,8 @@ int video_fill(struct udevice *dev, u32 colour)
+@@ -245,6 +247,8 @@ int video_fill(struct udevice *dev, u32 colour)
  	if (ret)
  		return ret;
  
@@ -926,9 +926,9 @@ index 9888a580bfd..09172f1f7f4 100644
  }
  
 -- 
-2.43.0
+2.45.1
 
-From 77425d7aca92bf734e51cf36fad658adc53cb57d Mon Sep 17 00:00:00 2001
+From 96ee787a7966c0357e5f028317b85a8593757883 Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:03 +0300
 Subject: [PATCH 06/13] vidconsole: Add damage notifications to all vidconsole
@@ -953,10 +953,10 @@ Reviewed-by: Simon Glass <sjg@chromium.org>
  4 files changed, 94 insertions(+)
 
 diff --git a/drivers/video/console_normal.c b/drivers/video/console_normal.c
-index a0231293f31..ad7ce860e9d 100644
+index 34ef5a52294..6634d3f27da 100644
 --- a/drivers/video/console_normal.c
 +++ b/drivers/video/console_normal.c
-@@ -39,6 +39,12 @@ static int console_set_row(struct udevice *dev, uint row, int clr)
+@@ -40,6 +40,12 @@ static int console_set_row(struct udevice *dev, uint row, int clr)
  	if (ret)
  		return ret;
  
@@ -969,7 +969,7 @@ index a0231293f31..ad7ce860e9d 100644
  	return 0;
  }
  
-@@ -60,6 +66,12 @@ static int console_move_rows(struct udevice *dev, uint rowdst,
+@@ -61,6 +67,12 @@ static int console_move_rows(struct udevice *dev, uint rowdst,
  	if (ret)
  		return ret;
  
@@ -982,7 +982,7 @@ index a0231293f31..ad7ce860e9d 100644
  	return 0;
  }
  
-@@ -90,6 +102,12 @@ static int console_putc_xy(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -92,6 +104,12 @@ static int console_putc_xy(struct udevice *dev, uint x_frac, uint y, int cp)
  	if (ret)
  		return ret;
  
@@ -996,10 +996,10 @@ index a0231293f31..ad7ce860e9d 100644
  	if (ret)
  		return ret;
 diff --git a/drivers/video/console_rotate.c b/drivers/video/console_rotate.c
-index 65358a1c6e7..6c3e7c1bb8d 100644
+index e4303dfb364..8129c7b2aa7 100644
 --- a/drivers/video/console_rotate.c
 +++ b/drivers/video/console_rotate.c
-@@ -36,6 +36,12 @@ static int console_set_row_1(struct udevice *dev, uint row, int clr)
+@@ -37,6 +37,12 @@ static int console_set_row_1(struct udevice *dev, uint row, int clr)
  	if (ret)
  		return ret;
  
@@ -1012,7 +1012,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return 0;
  }
  
-@@ -64,6 +70,12 @@ static int console_move_rows_1(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -65,6 +71,12 @@ static int console_move_rows_1(struct udevice *dev, uint rowdst, uint rowsrc,
  		dst += vid_priv->line_length;
  	}
  
@@ -1025,7 +1025,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return 0;
  }
  
-@@ -96,6 +108,12 @@ static int console_putc_xy_1(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -98,6 +110,12 @@ static int console_putc_xy_1(struct udevice *dev, uint x_frac, uint y, int cp)
  	if (ret)
  		return ret;
  
@@ -1038,7 +1038,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return VID_TO_POS(fontdata->width);
  }
  
-@@ -121,6 +139,12 @@ static int console_set_row_2(struct udevice *dev, uint row, int clr)
+@@ -123,6 +141,12 @@ static int console_set_row_2(struct udevice *dev, uint row, int clr)
  	if (ret)
  		return ret;
  
@@ -1051,7 +1051,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return 0;
  }
  
-@@ -142,6 +166,12 @@ static int console_move_rows_2(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -144,6 +168,12 @@ static int console_move_rows_2(struct udevice *dev, uint rowdst, uint rowsrc,
  	vidconsole_memmove(dev, dst, src,
  			   fontdata->height * vid_priv->line_length * count);
  
@@ -1064,7 +1064,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return 0;
  }
  
-@@ -174,6 +204,12 @@ static int console_putc_xy_2(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -177,6 +207,12 @@ static int console_putc_xy_2(struct udevice *dev, uint x_frac, uint y, int cp)
  	if (ret)
  		return ret;
  
@@ -1077,7 +1077,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return VID_TO_POS(fontdata->width);
  }
  
-@@ -198,6 +234,12 @@ static int console_set_row_3(struct udevice *dev, uint row, int clr)
+@@ -201,6 +237,12 @@ static int console_set_row_3(struct udevice *dev, uint row, int clr)
  	if (ret)
  		return ret;
  
@@ -1090,7 +1090,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return 0;
  }
  
-@@ -224,6 +266,12 @@ static int console_move_rows_3(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -227,6 +269,12 @@ static int console_move_rows_3(struct udevice *dev, uint rowdst, uint rowsrc,
  		dst += vid_priv->line_length;
  	}
  
@@ -1103,7 +1103,7 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  	return 0;
  }
  
-@@ -255,6 +303,12 @@ static int console_putc_xy_3(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -259,6 +307,12 @@ static int console_putc_xy_3(struct udevice *dev, uint x_frac, uint y, int cp)
  	if (ret)
  		return ret;
  
@@ -1117,10 +1117,10 @@ index 65358a1c6e7..6c3e7c1bb8d 100644
  }
  
 diff --git a/drivers/video/console_truetype.c b/drivers/video/console_truetype.c
-index 14fb81e9563..c0a5ad1a51e 100644
+index 28665a32757..ed6c9cbb4f4 100644
 --- a/drivers/video/console_truetype.c
 +++ b/drivers/video/console_truetype.c
-@@ -190,6 +190,7 @@ struct console_tt_store {
+@@ -191,6 +191,7 @@ struct console_tt_store {
  static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
  {
  	struct video_priv *vid_priv = dev_get_uclass_priv(dev->parent);
@@ -1128,7 +1128,7 @@ index 14fb81e9563..c0a5ad1a51e 100644
  	struct console_tt_priv *priv = dev_get_priv(dev);
  	struct console_tt_metrics *met = priv->cur_met;
  	void *end, *line;
-@@ -233,6 +234,12 @@ static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
+@@ -234,6 +235,12 @@ static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
  	if (ret)
  		return ret;
  
@@ -1141,7 +1141,7 @@ index 14fb81e9563..c0a5ad1a51e 100644
  	return 0;
  }
  
-@@ -240,6 +247,7 @@ static int console_truetype_move_rows(struct udevice *dev, uint rowdst,
+@@ -241,6 +248,7 @@ static int console_truetype_move_rows(struct udevice *dev, uint rowdst,
  				     uint rowsrc, uint count)
  {
  	struct video_priv *vid_priv = dev_get_uclass_priv(dev->parent);
@@ -1149,7 +1149,7 @@ index 14fb81e9563..c0a5ad1a51e 100644
  	struct console_tt_priv *priv = dev_get_priv(dev);
  	struct console_tt_metrics *met = priv->cur_met;
  	void *dst;
-@@ -258,6 +266,12 @@ static int console_truetype_move_rows(struct udevice *dev, uint rowdst,
+@@ -259,6 +267,12 @@ static int console_truetype_move_rows(struct udevice *dev, uint rowdst,
  	for (i = 0; i < priv->pos_ptr; i++)
  		priv->pos[i].ypos -= diff;
  
@@ -1162,7 +1162,7 @@ index 14fb81e9563..c0a5ad1a51e 100644
  	return 0;
  }
  
-@@ -415,6 +429,13 @@ static int console_truetype_putc_xy(struct udevice *dev, uint x, uint y,
+@@ -419,6 +433,13 @@ static int console_truetype_putc_xy(struct udevice *dev, uint x, uint y,
  
  		line += vid_priv->line_length;
  	}
@@ -1177,10 +1177,10 @@ index 14fb81e9563..c0a5ad1a51e 100644
  	if (ret)
  		return ret;
 diff --git a/drivers/video/video-uclass.c b/drivers/video/video-uclass.c
-index 09172f1f7f4..06e344f415c 100644
+index 96b8962b8de..cbdda274f2d 100644
 --- a/drivers/video/video-uclass.c
 +++ b/drivers/video/video-uclass.c
-@@ -199,6 +199,7 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
+@@ -192,6 +192,7 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
  		}
  		line += priv->line_length;
  	}
@@ -1189,9 +1189,9 @@ index 09172f1f7f4..06e344f415c 100644
  	if (ret)
  		return ret;
 -- 
-2.43.0
+2.45.1
 
-From b44368015bdea3e71cb1c392afa124e6d26ab798 Mon Sep 17 00:00:00 2001
+From 077a499a8fc2ccad28114264c8792d342bf8536c Mon Sep 17 00:00:00 2001
 From: Alper Nebi Yasak <alpernebiyasak@gmail.com>
 Date: Mon, 21 Aug 2023 16:51:04 +0300
 Subject: [PATCH 07/13] video: test: Test video damage tracking via vidconsole
@@ -1209,10 +1209,10 @@ Reviewed-by: Simon Glass <sjg@chromium.org>
  2 files changed, 57 insertions(+)
 
 diff --git a/configs/sandbox_defconfig b/configs/sandbox_defconfig
-index bc5bcb2a623..fa6b23f365c 100644
+index 93b52f2de5c..2051f0a3d7a 100644
 --- a/configs/sandbox_defconfig
 +++ b/configs/sandbox_defconfig
-@@ -311,6 +311,7 @@ CONFIG_USB_ETH_CDC=y
+@@ -319,6 +319,7 @@ CONFIG_USB_ETH_CDC=y
  CONFIG_VIDEO=y
  CONFIG_VIDEO_FONT_SUN12X22=y
  CONFIG_VIDEO_COPY=y
@@ -1285,9 +1285,9 @@ index e4bd27a6b76..8c7d9800a42 100644
 +}
 +DM_TEST(dm_test_video_damage, UT_TESTF_SCAN_PDATA | UT_TESTF_SCAN_FDT);
 -- 
-2.43.0
+2.45.1
 
-From 9278f6c9492b0a7960a6ee2294a524ef150bf1cb Mon Sep 17 00:00:00 2001
+From e5b927255d0375408a5ff14403a978aca09fa68f Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:05 +0300
 Subject: [PATCH 08/13] video: Add damage notification on bmp display
@@ -1317,9 +1317,9 @@ index 45f003c8251..10943b9ca19 100644
  	fb = (uchar *)(priv->fb + y * priv->line_length + x * bpix / 8);
  	ret = video_sync_copy(dev, start, fb);
 -- 
-2.43.0
+2.45.1
 
-From b56b97ef176a2753a9827d761760a829eece00d0 Mon Sep 17 00:00:00 2001
+From d31ef2b17c98d0b7b1040e5abda99bb1720eb8c0 Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:06 +0300
 Subject: [PATCH 09/13] efi_loader: GOP: Add damage notification on BLT
@@ -1338,10 +1338,10 @@ Reviewed-by: Simon Glass <sjg@chromium.org>
  1 file changed, 7 insertions(+)
 
 diff --git a/lib/efi_loader/efi_gop.c b/lib/efi_loader/efi_gop.c
-index a09db31eb46..ede77af1fe4 100644
+index 41e12fa7246..1694e23dcc6 100644
 --- a/lib/efi_loader/efi_gop.c
 +++ b/lib/efi_loader/efi_gop.c
-@@ -25,6 +25,7 @@ static const efi_guid_t efi_gop_guid = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;
+@@ -24,6 +24,7 @@ static const efi_guid_t efi_gop_guid = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;
   * @ops:	graphical output protocol interface
   * @info:	graphical output mode information
   * @mode:	graphical output mode
@@ -1349,7 +1349,7 @@ index a09db31eb46..ede77af1fe4 100644
   * @bpix:	bits per pixel
   * @fb:		frame buffer
   */
-@@ -33,6 +34,7 @@ struct efi_gop_obj {
+@@ -32,6 +33,7 @@ struct efi_gop_obj {
  	struct efi_gop ops;
  	struct efi_gop_mode_info info;
  	struct efi_gop_mode mode;
@@ -1357,7 +1357,7 @@ index a09db31eb46..ede77af1fe4 100644
  	/* Fields we only have access to during init */
  	u32 bpix;
  	void *fb;
-@@ -121,6 +123,7 @@ static __always_inline efi_status_t gop_blt_int(struct efi_gop *this,
+@@ -120,6 +122,7 @@ static __always_inline efi_status_t gop_blt_int(struct efi_gop *this,
  	u32 *fb32 = gopobj->fb;
  	u16 *fb16 = gopobj->fb;
  	struct efi_gop_pixel *buffer = __builtin_assume_aligned(bufferp, 4);
@@ -1365,7 +1365,7 @@ index a09db31eb46..ede77af1fe4 100644
  
  	if (delta) {
  		/* Check for 4 byte alignment */
-@@ -244,6 +247,9 @@ static __always_inline efi_status_t gop_blt_int(struct efi_gop *this,
+@@ -243,6 +246,9 @@ static __always_inline efi_status_t gop_blt_int(struct efi_gop *this,
  		dlineoff += dwidth;
  	}
  
@@ -1375,7 +1375,7 @@ index a09db31eb46..ede77af1fe4 100644
  	return EFI_SUCCESS;
  }
  
-@@ -550,6 +556,7 @@ efi_status_t efi_gop_register(void)
+@@ -549,6 +555,7 @@ efi_status_t efi_gop_register(void)
  	gopobj->info.pixels_per_scanline = col;
  	gopobj->bpix = bpix;
  	gopobj->fb = map_sysmem(fb_base, fb_size);
@@ -1384,9 +1384,9 @@ index a09db31eb46..ede77af1fe4 100644
  	return EFI_SUCCESS;
  }
 -- 
-2.43.0
+2.45.1
 
-From e77793c6320f827b4f8efc06bd55d38037b6373e Mon Sep 17 00:00:00 2001
+From 63e4c90e38c476d89148f4328778af0adcbe7adf Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:07 +0300
 Subject: [PATCH 10/13] video: Only dcache flush damaged lines
@@ -1406,10 +1406,10 @@ Signed-off-by: Alper Nebi Yasak <alpernebiyasak@gmail.com>
  1 file changed, 36 insertions(+), 5 deletions(-)
 
 diff --git a/drivers/video/video-uclass.c b/drivers/video/video-uclass.c
-index 06e344f415c..ac2141892bf 100644
+index cbdda274f2d..e009be4f55d 100644
 --- a/drivers/video/video-uclass.c
 +++ b/drivers/video/video-uclass.c
-@@ -385,6 +385,41 @@ void video_damage(struct udevice *vid, int x, int y, int width, int height)
+@@ -381,6 +381,41 @@ void video_damage(struct udevice *vid, int x, int y, int width, int height)
  	priv->damage.yend = max(yend, priv->damage.yend);
  }
  
@@ -1451,7 +1451,7 @@ index 06e344f415c..ac2141892bf 100644
  /* Flush video activity to the caches */
  int video_sync(struct udevice *vid, bool force)
  {
-@@ -404,11 +439,7 @@ int video_sync(struct udevice *vid, bool force)
+@@ -400,11 +435,7 @@ int video_sync(struct udevice *vid, bool force)
  	 * out whether it exists? For now, ARM is safe.
  	 */
  #if defined(CONFIG_ARM) && !CONFIG_IS_ENABLED(SYS_DCACHE_OFF)
@@ -1465,12 +1465,15 @@ index 06e344f415c..ac2141892bf 100644
  	static ulong last_sync;
  
 -- 
-2.43.0
+2.45.1
 
-From e9d51b4dcbfa43aa0e4d2b4f285bf94c295603e4 Mon Sep 17 00:00:00 2001
-From: Alexander Graf <agraf@csgraf.de>
-Date: Mon, 21 Aug 2023 16:51:08 +0300
-Subject: [PATCH 11/13] video: Use VIDEO_DAMAGE for VIDEO_COPY
+From 09e504af253b3f3062891d59ad17c4fb8193dcc7 Mon Sep 17 00:00:00 2001
+From: Peter Robinson <pbrobinson@gmail.com>
+Date: Sat, 25 May 2024 12:18:41 +0100
+Subject: [PATCH 11/13] From e9d51b4dcbfa43aa0e4d2b4f285bf94c295603e4 Mon Sep
+ 17 00:00:00 2001 From: Alexander Graf <agraf@csgraf.de> Date: Mon, 21 Aug
+ 2023 16:51:08 +0300 Subject: [PATCH 11/13] video: Use VIDEO_DAMAGE for
+ VIDEO_COPY
 
 CONFIG_VIDEO_COPY implemented a range-based copying mechanism: If we
 print a single character, it will always copy the full range of bytes
@@ -1494,6 +1497,7 @@ Signed-off-by: Alexander Graf <agraf@csgraf.de>
         call video_sync() before copy_fb check, update video_copy test]
 Co-developed-by: Alper Nebi Yasak <alpernebiyasak@gmail.com>
 Signed-off-by: Alper Nebi Yasak <alpernebiyasak@gmail.com>
+Signed-off-by: Peter Robinson <pbrobinson@gmail.com>
 ---
  configs/sandbox_defconfig         |  1 -
  drivers/video/Kconfig             |  5 ++
@@ -1509,10 +1513,10 @@ Signed-off-by: Alper Nebi Yasak <alpernebiyasak@gmail.com>
  11 files changed, 43 insertions(+), 248 deletions(-)
 
 diff --git a/configs/sandbox_defconfig b/configs/sandbox_defconfig
-index fa6b23f365c..bc5bcb2a623 100644
+index 2051f0a3d7a..93b52f2de5c 100644
 --- a/configs/sandbox_defconfig
 +++ b/configs/sandbox_defconfig
-@@ -311,7 +311,6 @@ CONFIG_USB_ETH_CDC=y
+@@ -319,7 +319,6 @@ CONFIG_USB_ETH_CDC=y
  CONFIG_VIDEO=y
  CONFIG_VIDEO_FONT_SUN12X22=y
  CONFIG_VIDEO_COPY=y
@@ -1521,7 +1525,7 @@ index fa6b23f365c..bc5bcb2a623 100644
  CONFIG_CONSOLE_TRUETYPE=y
  CONFIG_CONSOLE_TRUETYPE_CANTORAONE=y
 diff --git a/drivers/video/Kconfig b/drivers/video/Kconfig
-index ac3edbfdb54..438cf3d4899 100644
+index 7815b590481..88c6f8e6897 100644
 --- a/drivers/video/Kconfig
 +++ b/drivers/video/Kconfig
 @@ -83,11 +83,14 @@ config VIDEO_PCI_DEFAULT_FB_SIZE
@@ -1549,10 +1553,10 @@ index ac3edbfdb54..438cf3d4899 100644
  	bool "Generic PWM based Backlight Driver"
  	depends on BACKLIGHT && DM_PWM
 diff --git a/drivers/video/console_normal.c b/drivers/video/console_normal.c
-index ad7ce860e9d..5625dbb8d08 100644
+index 6634d3f27da..fbfd2caabc6 100644
 --- a/drivers/video/console_normal.c
 +++ b/drivers/video/console_normal.c
-@@ -35,10 +35,6 @@ static int console_set_row(struct udevice *dev, uint row, int clr)
+@@ -36,10 +36,6 @@ static int console_set_row(struct udevice *dev, uint row, int clr)
  		fill_pixel_and_goto_next(&dst, clr, pbytes, pbytes);
  	end = dst;
  
@@ -1563,7 +1567,7 @@ index ad7ce860e9d..5625dbb8d08 100644
  	video_damage(dev->parent,
  		     0,
  		     fontdata->height * row,
-@@ -57,14 +53,11 @@ static int console_move_rows(struct udevice *dev, uint rowdst,
+@@ -58,14 +54,11 @@ static int console_move_rows(struct udevice *dev, uint rowdst,
  	void *dst;
  	void *src;
  	int size;
@@ -1579,7 +1583,7 @@ index ad7ce860e9d..5625dbb8d08 100644
  
  	video_damage(dev->parent,
  		     0,
-@@ -108,10 +101,6 @@ static int console_putc_xy(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -110,10 +103,6 @@ static int console_putc_xy(struct udevice *dev, uint x_frac, uint y, int cp)
  		     fontdata->width,
  		     fontdata->height);
  
@@ -1591,10 +1595,10 @@ index ad7ce860e9d..5625dbb8d08 100644
  }
  
 diff --git a/drivers/video/console_rotate.c b/drivers/video/console_rotate.c
-index 6c3e7c1bb8d..6e9067d1c7f 100644
+index 8129c7b2aa7..fa0b4faf63b 100644
 --- a/drivers/video/console_rotate.c
 +++ b/drivers/video/console_rotate.c
-@@ -21,7 +21,6 @@ static int console_set_row_1(struct udevice *dev, uint row, int clr)
+@@ -22,7 +22,6 @@ static int console_set_row_1(struct udevice *dev, uint row, int clr)
  	int pbytes = VNBYTES(vid_priv->bpix);
  	void *start, *dst, *line;
  	int i, j;
@@ -1602,7 +1606,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	start = vid_priv->fb + vid_priv->line_length -
  		(row + 1) * fontdata->height * pbytes;
-@@ -32,9 +31,6 @@ static int console_set_row_1(struct udevice *dev, uint row, int clr)
+@@ -33,9 +32,6 @@ static int console_set_row_1(struct udevice *dev, uint row, int clr)
  			fill_pixel_and_goto_next(&dst, clr, pbytes, pbytes);
  		line += vid_priv->line_length;
  	}
@@ -1612,7 +1616,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	video_damage(dev->parent,
  		     vid_priv->xsize - ((row + 1) * fontdata->height),
-@@ -54,7 +50,7 @@ static int console_move_rows_1(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -55,7 +51,7 @@ static int console_move_rows_1(struct udevice *dev, uint rowdst, uint rowsrc,
  	int pbytes = VNBYTES(vid_priv->bpix);
  	void *dst;
  	void *src;
@@ -1621,7 +1625,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	dst = vid_priv->fb + vid_priv->line_length -
  		(rowdst + count) * fontdata->height * pbytes;
-@@ -62,10 +58,7 @@ static int console_move_rows_1(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -63,10 +59,7 @@ static int console_move_rows_1(struct udevice *dev, uint rowdst, uint rowsrc,
  		(rowsrc + count) * fontdata->height * pbytes;
  
  	for (j = 0; j < vid_priv->ysize; j++) {
@@ -1633,7 +1637,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  		src += vid_priv->line_length;
  		dst += vid_priv->line_length;
  	}
-@@ -104,10 +97,6 @@ static int console_putc_xy_1(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -106,10 +99,6 @@ static int console_putc_xy_1(struct udevice *dev, uint x_frac, uint y, int cp)
  		return ret;
  
  	/* We draw backwards from 'start, so account for the first line */
@@ -1644,7 +1648,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  	video_damage(dev->parent,
  		     vid_priv->xsize - y - fontdata->height,
  		     linenum - 1,
-@@ -125,7 +114,7 @@ static int console_set_row_2(struct udevice *dev, uint row, int clr)
+@@ -127,7 +116,7 @@ static int console_set_row_2(struct udevice *dev, uint row, int clr)
  	struct video_fontdata *fontdata = priv->fontdata;
  	void *start, *line, *dst, *end;
  	int pixels = fontdata->height * vid_priv->xsize;
@@ -1653,7 +1657,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  	int pbytes = VNBYTES(vid_priv->bpix);
  
  	start = vid_priv->fb + vid_priv->ysize * vid_priv->line_length -
-@@ -135,9 +124,6 @@ static int console_set_row_2(struct udevice *dev, uint row, int clr)
+@@ -137,9 +126,6 @@ static int console_set_row_2(struct udevice *dev, uint row, int clr)
  	for (i = 0; i < pixels; i++)
  		fill_pixel_and_goto_next(&dst, clr, pbytes, pbytes);
  	end = dst;
@@ -1663,7 +1667,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	video_damage(dev->parent,
  		     0,
-@@ -163,8 +149,7 @@ static int console_move_rows_2(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -165,8 +151,7 @@ static int console_move_rows_2(struct udevice *dev, uint rowdst, uint rowsrc,
  		vid_priv->line_length;
  	src = end - (rowsrc + count) * fontdata->height *
  		vid_priv->line_length;
@@ -1673,7 +1677,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	video_damage(dev->parent,
  		     0,
-@@ -199,11 +184,6 @@ static int console_putc_xy_2(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -202,11 +187,6 @@ static int console_putc_xy_2(struct udevice *dev, uint x_frac, uint y, int cp)
  	if (ret)
  		return ret;
  
@@ -1685,7 +1689,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  	video_damage(dev->parent,
  		     x - fontdata->width + 1,
  		     linenum - fontdata->height + 1,
-@@ -220,7 +200,7 @@ static int console_set_row_3(struct udevice *dev, uint row, int clr)
+@@ -223,7 +203,7 @@ static int console_set_row_3(struct udevice *dev, uint row, int clr)
  	struct video_fontdata *fontdata = priv->fontdata;
  	int pbytes = VNBYTES(vid_priv->bpix);
  	void *start, *dst, *line;
@@ -1694,7 +1698,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	start = vid_priv->fb + row * fontdata->height * pbytes;
  	line = start;
-@@ -230,9 +210,6 @@ static int console_set_row_3(struct udevice *dev, uint row, int clr)
+@@ -233,9 +213,6 @@ static int console_set_row_3(struct udevice *dev, uint row, int clr)
  			fill_pixel_and_goto_next(&dst, clr, pbytes, pbytes);
  		line += vid_priv->line_length;
  	}
@@ -1704,7 +1708,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  
  	video_damage(dev->parent,
  		     row * fontdata->height,
-@@ -252,16 +229,13 @@ static int console_move_rows_3(struct udevice *dev, uint rowdst, uint rowsrc,
+@@ -255,16 +232,13 @@ static int console_move_rows_3(struct udevice *dev, uint rowdst, uint rowsrc,
  	int pbytes = VNBYTES(vid_priv->bpix);
  	void *dst;
  	void *src;
@@ -1723,7 +1727,7 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  		src += vid_priv->line_length;
  		dst += vid_priv->line_length;
  	}
-@@ -296,10 +270,6 @@ static int console_putc_xy_3(struct udevice *dev, uint x_frac, uint y, char ch)
+@@ -300,10 +274,6 @@ static int console_putc_xy_3(struct udevice *dev, uint x_frac, uint y, int cp)
  	line = start;
  
  	ret = fill_char_horizontally(pfont, &line, vid_priv, fontdata, NORMAL_DIRECTION);
@@ -1735,10 +1739,10 @@ index 6c3e7c1bb8d..6e9067d1c7f 100644
  		return ret;
  
 diff --git a/drivers/video/console_truetype.c b/drivers/video/console_truetype.c
-index c0a5ad1a51e..7aa1cdaef88 100644
+index ed6c9cbb4f4..4cf9b013293 100644
 --- a/drivers/video/console_truetype.c
 +++ b/drivers/video/console_truetype.c
-@@ -194,7 +194,6 @@ static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
+@@ -195,7 +195,6 @@ static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
  	struct console_tt_priv *priv = dev_get_priv(dev);
  	struct console_tt_metrics *met = priv->cur_met;
  	void *end, *line;
@@ -1746,7 +1750,7 @@ index c0a5ad1a51e..7aa1cdaef88 100644
  
  	line = vid_priv->fb + row * met->font_size * vid_priv->line_length;
  	end = line + met->font_size * vid_priv->line_length;
-@@ -230,9 +229,6 @@ static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
+@@ -231,9 +230,6 @@ static int console_truetype_set_row(struct udevice *dev, uint row, int clr)
  	default:
  		return -ENOSYS;
  	}
@@ -1756,7 +1760,7 @@ index c0a5ad1a51e..7aa1cdaef88 100644
  
  	video_damage(dev->parent,
  		     0,
-@@ -252,14 +248,11 @@ static int console_truetype_move_rows(struct udevice *dev, uint rowdst,
+@@ -253,14 +249,11 @@ static int console_truetype_move_rows(struct udevice *dev, uint rowdst,
  	struct console_tt_metrics *met = priv->cur_met;
  	void *dst;
  	void *src;
@@ -1773,7 +1777,7 @@ index c0a5ad1a51e..7aa1cdaef88 100644
  
  	/* Scroll up our position history */
  	diff = (rowsrc - rowdst) * met->font_size;
-@@ -292,7 +285,7 @@ static int console_truetype_putc_xy(struct udevice *dev, uint x, uint y,
+@@ -293,7 +286,7 @@ static int console_truetype_putc_xy(struct udevice *dev, uint x, uint y,
  	u8 *bits, *data;
  	int advance;
  	void *start, *end, *line;
@@ -1781,8 +1785,8 @@ index c0a5ad1a51e..7aa1cdaef88 100644
 +	int row;
  
  	/* First get some basic metrics about this character */
- 	stbtt_GetCodepointHMetrics(font, ch, &advance, &lsb);
-@@ -436,9 +429,6 @@ static int console_truetype_putc_xy(struct udevice *dev, uint x, uint y,
+ 	stbtt_GetCodepointHMetrics(font, cp, &advance, &lsb);
+@@ -440,9 +433,6 @@ static int console_truetype_putc_xy(struct udevice *dev, uint x, uint y,
  		     width,
  		     height);
  
@@ -1793,10 +1797,10 @@ index c0a5ad1a51e..7aa1cdaef88 100644
  
  	return width_frac;
 diff --git a/drivers/video/vidconsole-uclass.c b/drivers/video/vidconsole-uclass.c
-index 22d55df71f6..16b38a27d39 100644
+index 5d06e51ff23..5f1dd0aaa41 100644
 --- a/drivers/video/vidconsole-uclass.c
 +++ b/drivers/video/vidconsole-uclass.c
-@@ -751,22 +751,6 @@ UCLASS_DRIVER(vidconsole) = {
+@@ -760,22 +760,6 @@ UCLASS_DRIVER(vidconsole) = {
  	.per_device_auto	= sizeof(struct vidconsole_priv),
  };
  
@@ -1820,10 +1824,10 @@ index 22d55df71f6..16b38a27d39 100644
  {
  	int ret;
 diff --git a/drivers/video/video-uclass.c b/drivers/video/video-uclass.c
-index ac2141892bf..afbd4670240 100644
+index e009be4f55d..b3eeccb996d 100644
 --- a/drivers/video/video-uclass.c
 +++ b/drivers/video/video-uclass.c
-@@ -160,7 +160,7 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
+@@ -153,7 +153,7 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
  	struct video_priv *priv = dev_get_uclass_priv(dev);
  	void *start, *line;
  	int pixels = xend - xstart;
@@ -1832,7 +1836,7 @@ index ac2141892bf..afbd4670240 100644
  
  	start = priv->fb + ystart * priv->line_length;
  	start += xstart * VNBYTES(priv->bpix);
-@@ -200,10 +200,6 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
+@@ -193,10 +193,6 @@ int video_fill_part(struct udevice *dev, int xstart, int ystart, int xend,
  		line += priv->line_length;
  	}
  
@@ -1843,7 +1847,7 @@ index ac2141892bf..afbd4670240 100644
  	video_damage(dev, xstart, ystart, xend - xstart, yend - ystart);
  
  	return 0;
-@@ -223,7 +219,6 @@ int video_reserve_from_bloblist(struct video_handoff *ho)
+@@ -219,7 +215,6 @@ int video_reserve_from_bloblist(struct video_handoff *ho)
  int video_fill(struct udevice *dev, u32 colour)
  {
  	struct video_priv *priv = dev_get_uclass_priv(dev);
@@ -1851,7 +1855,7 @@ index ac2141892bf..afbd4670240 100644
  
  	switch (priv->bpix) {
  	case VIDEO_BPP16:
-@@ -248,9 +243,6 @@ int video_fill(struct udevice *dev, u32 colour)
+@@ -244,9 +239,6 @@ int video_fill(struct udevice *dev, u32 colour)
  		memset(priv->fb, colour, priv->fb_size);
  		break;
  	}
@@ -1861,7 +1865,7 @@ index ac2141892bf..afbd4670240 100644
  
  	video_damage(dev, 0, 0, priv->xsize, priv->ysize);
  
-@@ -420,6 +412,27 @@ static void video_flush_dcache(struct udevice *vid)
+@@ -416,6 +408,27 @@ static void video_flush_dcache(struct udevice *vid)
  }
  #endif
  
@@ -1889,7 +1893,7 @@ index ac2141892bf..afbd4670240 100644
  /* Flush video activity to the caches */
  int video_sync(struct udevice *vid, bool force)
  {
-@@ -427,6 +440,9 @@ int video_sync(struct udevice *vid, bool force)
+@@ -423,6 +436,9 @@ int video_sync(struct udevice *vid, bool force)
  	struct video_ops *ops = video_get_ops(vid);
  	int ret;
  
@@ -2042,10 +2046,10 @@ index 1310195f307..29eff3c0900 100644
   * video_damage() - Notify the video subsystem about screen updates.
   *
 diff --git a/include/video_console.h b/include/video_console.h
-index bde67fa9a5a..43bc7db489a 100644
+index 8b5928dc5eb..8806d10f946 100644
 --- a/include/video_console.h
 +++ b/include/video_console.h
-@@ -527,56 +527,4 @@ void vidconsole_list_fonts(struct udevice *dev);
+@@ -529,56 +529,4 @@ void vidconsole_list_fonts(struct udevice *dev);
   */
  int vidconsole_get_font_size(struct udevice *dev, const char **name, uint *sizep);
  
@@ -2124,9 +2128,9 @@ index 8c7d9800a42..4c3bcd26e94 100644
  	return 0;
  }
 -- 
-2.43.0
+2.45.1
 
-From 8831933fcc6cf60308e6ede438409717ab1a94a6 Mon Sep 17 00:00:00 2001
+From 6b90fed4745a705c1ca660a346a3563f0da8def5 Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:09 +0300
 Subject: [PATCH 12/13] video: Always compile cache flushing code
@@ -2151,10 +2155,10 @@ Signed-off-by: Alper Nebi Yasak <alpernebiyasak@gmail.com>
  1 file changed, 5 insertions(+), 9 deletions(-)
 
 diff --git a/drivers/video/video-uclass.c b/drivers/video/video-uclass.c
-index afbd4670240..2c7777261ad 100644
+index b3eeccb996d..33ad9ff3fab 100644
 --- a/drivers/video/video-uclass.c
 +++ b/drivers/video/video-uclass.c
-@@ -377,11 +377,13 @@ void video_damage(struct udevice *vid, int x, int y, int width, int height)
+@@ -373,11 +373,13 @@ void video_damage(struct udevice *vid, int x, int y, int width, int height)
  	priv->damage.yend = max(yend, priv->damage.yend);
  }
  
@@ -2169,7 +2173,7 @@ index afbd4670240..2c7777261ad 100644
  	if (!priv->flush_dcache)
  		return;
  
-@@ -410,7 +412,6 @@ static void video_flush_dcache(struct udevice *vid)
+@@ -406,7 +408,6 @@ static void video_flush_dcache(struct udevice *vid)
  		}
  	}
  }
@@ -2177,7 +2181,7 @@ index afbd4670240..2c7777261ad 100644
  
  static void video_flush_copy(struct udevice *vid)
  {
-@@ -449,14 +450,9 @@ int video_sync(struct udevice *vid, bool force)
+@@ -445,14 +446,9 @@ int video_sync(struct udevice *vid, bool force)
  			return ret;
  	}
  
@@ -2195,9 +2199,9 @@ index afbd4670240..2c7777261ad 100644
  
  	if (force || get_timer(last_sync) > 100) {
 -- 
-2.43.0
+2.45.1
 
-From 676104d8420152c97321c4fa22bb925fb139dd66 Mon Sep 17 00:00:00 2001
+From 7cfa667a11f245596e4b31842b0d646929be24e9 Mon Sep 17 00:00:00 2001
 From: Alexander Graf <agraf@csgraf.de>
 Date: Mon, 21 Aug 2023 16:51:10 +0300
 Subject: [PATCH 13/13] video: Enable VIDEO_DAMAGE for drivers that need it
@@ -2228,10 +2232,10 @@ Reviewed-by: Simon Glass <sjg@chromium.org>
  9 files changed, 16 insertions(+)
 
 diff --git a/arch/arm/mach-sunxi/Kconfig b/arch/arm/mach-sunxi/Kconfig
-index a4a8d8e9445..1d32a3140bf 100644
+index ddf9414b08e..3c9745065ba 100644
 --- a/arch/arm/mach-sunxi/Kconfig
 +++ b/arch/arm/mach-sunxi/Kconfig
-@@ -846,6 +846,7 @@ config VIDEO_SUNXI
+@@ -863,6 +863,7 @@ config VIDEO_SUNXI
  	depends on !SUNXI_GEN_NCAT2
  	select VIDEO
  	select DISPLAY
@@ -2240,7 +2244,7 @@ index a4a8d8e9445..1d32a3140bf 100644
  	default y
  	---help---
 diff --git a/drivers/video/Kconfig b/drivers/video/Kconfig
-index 438cf3d4899..a736ee6724c 100644
+index 88c6f8e6897..06d3ed8a736 100644
 --- a/drivers/video/Kconfig
 +++ b/drivers/video/Kconfig
 @@ -499,6 +499,7 @@ config VIDEO_LCD_ANX9804
@@ -2259,7 +2263,7 @@ index 438cf3d4899..a736ee6724c 100644
  	help
  	  The graphics processor already sets up the display so this driver
  	  simply checks the resolution and then sets up the frame buffer with
-@@ -654,6 +656,7 @@ source "drivers/video/meson/Kconfig"
+@@ -671,6 +673,7 @@ source "drivers/video/meson/Kconfig"
  
  config VIDEO_MVEBU
  	bool "Armada XP LCD controller"
@@ -2267,7 +2271,7 @@ index 438cf3d4899..a736ee6724c 100644
  	---help---
  	Support for the LCD controller integrated in the Marvell
  	Armada XP SoC.
-@@ -688,6 +691,7 @@ config NXP_TDA19988
+@@ -705,6 +708,7 @@ config NXP_TDA19988
  
  config ATMEL_HLCD
  	bool "Enable ATMEL video support using HLCDC"
@@ -2275,7 +2279,7 @@ index 438cf3d4899..a736ee6724c 100644
  	help
  	   HLCDC supports video output to an attached LCD panel.
  
-@@ -764,6 +768,7 @@ source "drivers/video/tidss/Kconfig"
+@@ -781,6 +785,7 @@ source "drivers/video/tidss/Kconfig"
  
  config VIDEO_TEGRA124
  	bool "Enable video support on Tegra124"
@@ -2283,7 +2287,7 @@ index 438cf3d4899..a736ee6724c 100644
  	help
  	   Tegra124 supports many video output options including eDP and
  	   HDMI. At present only eDP is supported by U-Boot. This option
-@@ -778,6 +783,7 @@ source "drivers/video/imx/Kconfig"
+@@ -795,6 +800,7 @@ source "drivers/video/imx/Kconfig"
  
  config VIDEO_MXS
  	bool "Enable video support on i.MX28/i.MX6UL/i.MX7 SoCs"
@@ -2291,7 +2295,7 @@ index 438cf3d4899..a736ee6724c 100644
  	help
  	  Enable framebuffer driver for i.MX28/i.MX6UL/i.MX7 processors
  
-@@ -840,6 +846,7 @@ config VIDEO_DW_MIPI_DSI
+@@ -857,6 +863,7 @@ config VIDEO_DW_MIPI_DSI
  
  config VIDEO_SIMPLE
  	bool "Simple display driver for preconfigured display"
@@ -2299,7 +2303,7 @@ index 438cf3d4899..a736ee6724c 100644
  	help
  	  Enables a simple generic display driver which utilizes the
  	  simple-framebuffer devicetree bindings.
-@@ -858,6 +865,7 @@ config VIDEO_DT_SIMPLEFB
+@@ -875,6 +882,7 @@ config VIDEO_DT_SIMPLEFB
  
  config VIDEO_MCDE_SIMPLE
  	bool "Simple driver for ST-Ericsson MCDE with preconfigured display"
@@ -2391,5 +2395,5 @@ index 95086f3a5d6..3291b3ceb8d 100644
  	  TIDSS supports  video output options LVDS and
  	  DPI . This option enables these supports which can be used on
 -- 
-2.43.0
+2.45.1
 
