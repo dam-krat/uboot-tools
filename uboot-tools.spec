@@ -1,4 +1,4 @@
-#global candidate rc0
+%global candidate rc2
 %if 0%{?rhel}
 %bcond_with toolsonly
 %else
@@ -6,8 +6,8 @@
 %endif
 
 Name:     uboot-tools
-Version:  2024.07
-Release:  1%{?candidate:.%{candidate}}%{?dist}
+Version:  2024.10
+Release:  0.1%{?candidate:.%{candidate}}%{?dist}
 Epoch:    1
 Summary:  U-Boot utilities
 License:  GPLv2+ BSD LGPL-2.1+ LGPL-2.0+
@@ -27,7 +27,7 @@ Patch3:   uefi-initial-find_fdt_location-for-finding-the-DT-on-disk.patch
 Patch4:   disable-VBE-by-default.patch
 Patch5:   enable-bootmenu-by-default.patch
 # Should be upstream but it's taking time
-Patch6:   Add-video-damage-tracking.patch
+#Patch6:   Add-video-damage-tracking.patch
 
 # Rockchips improvements
 Patch10:  rockchip-Enable-preboot-start-for-pci-usb.patch
@@ -187,6 +187,9 @@ install -p -m 0755 builds/tools/env/fw_printenv %{buildroot}%{_bindir}
 %endif
 
 %changelog
+* Thu Aug 15 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.1.rc2
+- Update to 2024.10 RC2
+
 * Tue Jul 23 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.07-1
 - Update to 2024.07
 
