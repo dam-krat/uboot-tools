@@ -53,6 +53,7 @@ BuildRequires:  swig
 %ifarch aarch64
 BuildRequires:  arm-trusted-firmware-armv8
 BuildRequires:  python3-pyelftools
+BuildRequires:  xxd
 %endif
 %endif
 Requires:       dtc
