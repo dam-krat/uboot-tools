@@ -16,6 +16,7 @@ ficus-rk3399
 firefly-rk3399
 geekbox
 hikey
+hmibsc
 khadas-edge-captain-rk3399
 khadas-edge-rk3399
 khadas-edge-v-rk3399
@@ -57,6 +58,7 @@ orangepi-r1-plus-rk3328
 orangepi-rk3399
 orangepi_win
 orangepi_zero2
+orangepi_zero2w
 orangepi_zero3
 orangepi_zero_plus
 orangepi_zero_plus2
@@ -74,8 +76,8 @@ pinephone-pro-rk3399
 pinetab
 poplar
 puma-rk3399
-qcom
 qcm6490
+qcom
 qemu_arm64
 roc-cc-rk3328
 rock-4c-plus-rk3399
@@ -85,6 +87,7 @@ rock960-rk3399
 rock-pi-4c-rk3399
 rock-pi-4-rk3399
 rock-pi-e-rk3328
+rock-pi-e-v3-rk3328
 rock-pi-n10-rk3399pro
 rockpro64-rk3399
 roc-pc-mezzanine-rk3399
