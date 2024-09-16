@@ -1,4 +1,4 @@
-%global candidate rc4
+%global candidate rc5
 %if 0%{?rhel}
 %bcond_with toolsonly
 %else
@@ -7,7 +7,7 @@
 
 Name:     uboot-tools
 Version:  2024.10
-Release:  0.5%{?candidate:.%{candidate}}%{?dist}
+Release:  0.6%{?candidate:.%{candidate}}%{?dist}
 Epoch:    1
 Summary:  U-Boot utilities
 License:  GPLv2+ BSD LGPL-2.1+ LGPL-2.0+
@@ -31,8 +31,9 @@ Patch5:   enable-bootmenu-by-default.patch
 
 # Rockchips improvements
 Patch10:  rockchip-Enable-preboot-start-for-pci-usb.patch
+Patch11:  FUSB302-USB-C-controller-support.patch
 # QCom
-Patch11:  Qualcomm-add-support-for-SC7280-and-the-RB3-Gen-2.patch
+Patch15:  Qualcomm-add-support-for-SC7280-and-the-RB3-Gen-2.patch
 
 BuildRequires:  bc
 BuildRequires:  bison
@@ -206,6 +207,9 @@ install -p -m 0755 builds/tools/env/fw_printenv %{buildroot}%{_bindir}
 %endif
 
 %changelog
+* Mon Sep 16 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.6.rc5
+- Update to 2024.10 RC5
+
 * Fri Sep 20 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.5.rc4
 - Add missing licenses directory
 
