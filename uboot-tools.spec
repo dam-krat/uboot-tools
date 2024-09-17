@@ -210,7 +210,7 @@ install -p -m 0755 builds/tools/env/fw_printenv %{buildroot}%{_bindir}
 * Mon Sep 16 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.6.rc5
 - Update to 2024.10 RC5
 
-* Fri Sep 20 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.5.rc4
+* Fri Sep  6 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.5.rc4
 - Add missing licenses directory
 
 * Tue Sep 03 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.4.rc4
