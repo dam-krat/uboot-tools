@@ -7,7 +7,7 @@
 
 Name:     uboot-tools
 Version:  2024.10
-Release:  0.4%{?candidate:.%{candidate}}%{?dist}
+Release:  0.5%{?candidate:.%{candidate}}%{?dist}
 Epoch:    1
 Summary:  U-Boot utilities
 License:  GPLv2+ BSD LGPL-2.1+ LGPL-2.0+
@@ -190,6 +190,7 @@ install -p -m 0755 builds/tools/env/fw_printenv %{buildroot}%{_bindir}
 ( cd %{buildroot}%{_bindir}; ln -sf fw_printenv fw_setenv )
 
 %files
+%license Licenses/*
 %doc README doc/develop/distro.rst doc/README.gpt
 %doc doc/develop/uefi doc/usage doc/arch/arm64.rst
 %{_bindir}/*
@@ -198,12 +199,16 @@ install -p -m 0755 builds/tools/env/fw_printenv %{buildroot}%{_bindir}
 %if %{with toolsonly}
 %ifarch aarch64
 %files -n uboot-images-armv8
+%license Licenses/*
 %dir %{_datadir}/uboot/
 %{_datadir}/uboot/*
 %endif
 %endif
 
 %changelog
+* Fri Sep 20 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.5.rc4
+- Add missing licenses directory
+
 * Tue Sep 03 2024 Peter Robinson <pbrobinson@fedoraproject.org> - 1:2024.10-0.4.rc4
 - Update to 2024.10 RC4
 
