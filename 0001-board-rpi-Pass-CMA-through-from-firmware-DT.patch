@@ -1,0 +1,32 @@
+From 81a2ddb6c44ff87be51201372f8ca0d84aaef6c9 Mon Sep 17 00:00:00 2001
+From: Peter Robinson <pbrobinson@gmail.com>
+Date: Thu, 3 Oct 2024 18:25:51 +0100
+Subject: [PATCH] board: rpi: Pass CMA through from firmware DT
+
+For a lot of usecases, such as display, camera, media
+the Raspberry Pi needs a lot more CMA than distros
+configure as default so we should pass this parameter
+through so things work as expected.
+
+Signed-off-by: Peter Robinson <pbrobinson@gmail.com>
+---
+ board/raspberrypi/rpi/rpi.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/board/raspberrypi/rpi/rpi.c b/board/raspberrypi/rpi/rpi.c
+index ab5ea85cf9f..c50eb884074 100644
+--- a/board/raspberrypi/rpi/rpi.c
++++ b/board/raspberrypi/rpi/rpi.c
+@@ -561,6 +561,9 @@ void  update_fdt_from_fw(void *fdt, void *fw_fdt)
+ 
+ 	/* address of the PHY device as provided by the firmware  */
+ 	copy_property(fdt, fw_fdt, "ethernet0/mdio@e14/ethernet-phy@1", "reg");
++
++	/* copy the CMA set from the firmware DT to linux */
++	copy_property(fdt, fw_fdt, "cma", "size");
+ }
+ 
+ int ft_board_setup(void *blob, struct bd_info *bd)
+-- 
+2.46.2
+
