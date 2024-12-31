@@ -44,6 +44,7 @@ nanopi_neo_plus2
 nanopi_r1s_h5
 nanopi-r2c-plus-rk3328
 nanopi-r2c-rk3328
+nanopi-r2s-plus-rk3328
 nanopi-r2s-rk3328
 nanopi-r4s-rk3399
 oceanic_5205_5inmfd
@@ -79,6 +80,7 @@ puma-rk3399
 qcm6490
 qcom
 qemu_arm64
+qemu_arm64_lwip
 roc-cc-rk3328
 rock-4c-plus-rk3399
 rock-4se-rk3399
