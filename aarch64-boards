@@ -1,6 +1,7 @@
 a64-olinuxino
 a64-olinuxino-emmc
 amarula_a64_relic
+anbernic_rg35xx_h700
 apple_m1
 bananapi_m2_plus_h5
 bananapi_m64
@@ -78,6 +79,7 @@ pinetab
 poplar
 puma-rk3399
 qcm6490
+qcs9100
 qcom
 qemu_arm64
 qemu_arm64_lwip
@@ -102,4 +104,3 @@ transpeed-8k618-t
 turris_mox
 vexpress_aemv8a_juno
 x96_mate
-xilinx_zynqmp_virt
