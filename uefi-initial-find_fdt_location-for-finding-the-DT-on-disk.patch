@@ -1,6 +1,6 @@
-From 750754448f9c196888352b636269c2455dcd2ecf Mon Sep 17 00:00:00 2001
+From 80693a6a332f40e0bb5ae79de1b3106976c2aef4 Mon Sep 17 00:00:00 2001
 From: Peter Robinson <pbrobinson@gmail.com>
-Date: Mon, 16 Jun 2025 11:41:16 +0100
+Date: Thu, 10 Jul 2025 12:19:43 +0100
 Subject: [PATCH] initial find_fdt_location for finding the DT on disk
 
 The old distro boot looked for a DT on the first boot partition
@@ -35,10 +35,10 @@ index 8e8752127ed..347f5573bf0 100644
  		fdt = map_sysmem(fdt_addr, 0);
  	} else {
 diff --git a/cmd/bootmenu.c b/cmd/bootmenu.c
-index a5c979079f4..8b3cb54f324 100644
+index d3108778c6f..de5fa96b08d 100644
 --- a/cmd/bootmenu.c
 +++ b/cmd/bootmenu.c
-@@ -467,6 +467,11 @@ static void handle_uefi_bootnext(void)
+@@ -502,6 +502,11 @@ static void handle_uefi_bootnext(void)
  	u16 bootnext;
  	efi_status_t ret;
  	efi_uintn_t size;
@@ -51,10 +51,10 @@ index a5c979079f4..8b3cb54f324 100644
  	/* Initialize EFI drivers */
  	ret = efi_init_obj_list();
 diff --git a/include/efi_loader.h b/include/efi_loader.h
-index b3beda5de7b..5d00141f76f 100644
+index 3e70ac07055..df8d0c2a64c 100644
 --- a/include/efi_loader.h
 +++ b/include/efi_loader.h
-@@ -572,6 +572,8 @@ struct efi_register_notify_event {
+@@ -570,6 +570,8 @@ struct efi_register_notify_event {
  	struct list_head handles;
  };
  
@@ -64,7 +64,7 @@ index b3beda5de7b..5d00141f76f 100644
  int efi_init_early(void);
  /* Initialize efi execution environment */
 diff --git a/lib/efi_loader/efi_helper.c b/lib/efi_loader/efi_helper.c
-index 44b806aadc4..3340c710171 100644
+index 44b806aadc4..e715a9190ae 100644
 --- a/lib/efi_loader/efi_helper.c
 +++ b/lib/efi_loader/efi_helper.c
 @@ -15,6 +15,7 @@
@@ -184,12 +184,12 @@ index 44b806aadc4..3340c710171 100644
 +		if (fdt_opt)
 +			log_debug("Found DTB on disk\n");
  		/* Check if there is a hardware device tree */
+ 		fdt_opt = env_get("fdt_addr");
 +		if (!fdt_opt) {
 +			fdt_opt = env_get("fdt_addr");
 +			if (fdt_opt)
 +				log_info("Found DTB: Prior firmware\n");
 +		}
- 		fdt_opt = env_get("fdt_addr");
  		/* Use our own device tree as fallback */
  		if (!fdt_opt) {
  			fdt_opt = env_get("fdtcontroladdr");
@@ -198,5 +198,5 @@ index 44b806aadc4..3340c710171 100644
  				log_err("need device tree\n");
  				return EFI_NOT_FOUND;
 -- 
-2.49.0
+2.50.0
 
