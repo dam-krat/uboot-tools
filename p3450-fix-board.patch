@@ -117,23 +117,6 @@ index 518ed6b37a2..3b4b863100f 100644
  CONFIG_TEGRA210_QSPI=y
  CONFIG_USB=y
  CONFIG_USB_EHCI_HCD=y
-diff --git a/include/dt-bindings/clock/tegra210-car.h b/include/dt-bindings/clock/tegra210-car.h
-index eddac16800d..50d19647fb9 100644
---- a/include/dt-bindings/clock/tegra210-car.h
-+++ b/include/dt-bindings/clock/tegra210-car.h
-@@ -302,9 +302,9 @@
- #define TEGRA210_CLK_AUDIO3 274
- #define TEGRA210_CLK_AUDIO4 275
- #define TEGRA210_CLK_SPDIF 276
--#define TEGRA210_CLK_CLK_OUT_1 277
--#define TEGRA210_CLK_CLK_OUT_2 278
--#define TEGRA210_CLK_CLK_OUT_3 279
-+/* 277 */
-+#define TEGRA210_CLK_QSPI_PM 278
-+/* 279 */
- #define TEGRA210_CLK_BLINK 280
- /* 281 */
- /* 282 */
 -- 
 2.50.0
 
