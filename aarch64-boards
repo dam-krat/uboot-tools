@@ -16,6 +16,8 @@ evb-rk3399
 ficus-rk3399
 firefly-rk3399
 geekbox
+generic-rk3328
+generic-rk3399
 hikey
 hmibsc
 khadas-edge-captain-rk3399
@@ -79,8 +81,8 @@ pinetab
 poplar
 puma-rk3399
 qcm6490
-qcs9100
 qcom
+qcs9100
 qemu_arm64
 qemu_arm64_lwip
 roc-cc-rk3328
