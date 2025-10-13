@@ -80,6 +80,7 @@ poplar
 puma-rk3399
 qcm6490
 qcom
+qcom_qcs8300
 qcs9100
 qemu_arm64
 qemu_arm64_lwip
