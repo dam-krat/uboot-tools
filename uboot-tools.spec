@@ -37,6 +37,8 @@ Patch11:  rockchip-Add-initial-support-for-the-PinePhone-Pro.patch
 Patch12:  rockchip-Enable-preboot-start-for-pci-usb.patch
 Patch13:  phy-rockchip-inno-usb2-Write-to-correct-GRF.patch
 Patch14:  rockchip-Migrate-to-use-DM_USB_GADGET-on-RK3328.patch
+# SWIG 4.3 fixup
+Patch15:  use-SWIG_AppendOutput.patch
 
 BuildRequires:  bc
 BuildRequires:  bison
