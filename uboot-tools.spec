@@ -55,7 +55,7 @@ BuildRequires:  libuuid-devel
 BuildRequires:  make
 BuildRequires:  ncurses-devel
 BuildRequires:  openssl-devel
-BuildRequires:  openssl-devel-engine
+# BuildRequires:  openssl-devel-engine
 BuildRequires:  perl-interpreter
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
